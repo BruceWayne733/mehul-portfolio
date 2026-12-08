@@ -62,7 +62,7 @@ p{margin:0}
 .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font-family:var(--display);font-variation-settings:"wdth" 74;font-weight:800;font-size:1.25rem;letter-spacing:-.01em}
 .brand b{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--ink);color:var(--paper);font-size:.9rem;align-self:center}
 .nav{display:flex;gap:22px;margin-left:auto}
-.nav a{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding-block:6px;border-bottom:1px solid transparent}
+.nav a{white-space:nowrap;font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding-block:6px;border-bottom:1px solid transparent}
 .nav a:hover{border-bottom-color:var(--accent)}
 .depth{display:flex;align-items:center;gap:10px}
 .depth-label{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
@@ -266,6 +266,19 @@ p{margin:0}
 @media (max-width:980px){.about .body{grid-column:1/9}.about aside{grid-column:9/-1}}
 @media (max-width:760px){.about .body,.about aside{grid-column:1/-1}}
 
+/* ---------- open source ---------- */
+.oss{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.oss-item{display:grid;grid-template-columns:repeat(12,1fr);gap:12px 24px;padding-block:24px;border-bottom:1px solid var(--rule)}
+.oss-meta{grid-column:1/4;display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-family:var(--mono);font-size:.82rem}
+.oss-badge{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;line-height:1.2;padding:4px 8px;border:1px solid var(--ink)}
+.oss-badge[data-status="merged"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.oss-badge[data-status="personal"]{border-style:dashed}
+.oss-what{grid-column:4/-1;min-width:0}
+.oss-what h3{font-size:clamp(1.4rem,2.8vw,2.1rem);font-variation-settings:"wdth" 78;overflow-wrap:anywhere}
+.oss-what h3 a{text-decoration-thickness:2px}
+.oss-what p{margin-top:10px;max-width:62ch}
+@media (max-width:860px){.oss-meta,.oss-what{grid-column:1/-1}.oss-meta{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px}}
+
 /* ---------- contact ---------- */
 .contact{background:var(--ink);color:var(--paper);margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);padding-block:clamp(64px,9vw,128px);border-bottom:0}
 .contact .label{color:var(--paper);opacity:.8}
@@ -317,7 +330,7 @@ footer{padding-block:28px;display:flex;flex-wrap:wrap;justify-content:space-betw
   <div class="wrap bar-in">
     <a class="brand" href="#top" aria-label="Mehul Sharma, back to top"><b aria-hidden="true">MS</b><span>Mehul Sharma</span></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#work">Work</a><a href="#career">Career</a><a href="#capabilities">Capabilities</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <a href="#work">Work</a><a href="#career">Career</a><a href="#capabilities">Capabilities</a><a href="#about">About</a><a href="#open-source">Open source</a><a href="#contact">Contact</a>
     </nav>
     <div class="depth">
       <span class="depth-label" id="depth-label">Reading</span>
@@ -723,6 +736,110 @@ footer{padding-block:28px;display:flex;flex-wrap:wrap;justify-content:space-betw
       </ul>
     </aside>
   </div>
+</section>
+
+<!-- ================= OPEN SOURCE ================= -->
+<section class="section" id="open-source" aria-labelledby="oss-h">
+  <!-- Entries live here. To add a contribution, add one object.
+       status: "merged" | "review" | "open" | "personal". prUrl, date (YYYY-MM-DD) and detail are optional; detail shows only In depth. -->
+  <script type="application/json" id="oss-data">
+  [
+    {
+      "project": "django-commons/django-debug-toolbar",
+      "repoUrl": "https://github.com/django-commons/django-debug-toolbar",
+      "prUrl": "https://github.com/django-commons/django-debug-toolbar/pull/2489",
+      "status": "merged",
+      "date": "2026-11-21",
+      "summary": "Nothing tested that the SQL panel can still re-run queries with PostgreSQL array and range parameters after they go through the store. I added a test that records them, rebuilds each one the way the panel's views do, and checks the restored parameters still match a row I inserted.",
+      "detail": "It passes with psycopg 3 and psycopg2, and fails when I deliberately break the list decoding."
+    },
+    {
+      "project": "mozilla-ai/otari",
+      "repoUrl": "https://github.com/mozilla-ai/otari",
+      "prUrl": "https://github.com/mozilla-ai/otari/pull/3315",
+      "status": "merged",
+      "date": "2026-11-16",
+      "summary": "A tool with a name longer than 64 characters could never be priced: the usage meter shortened the name, and billing then looked up the price under the short version, so those calls settled at $0. I made both settlement and the budget hold look up the full name.",
+      "detail": "Tests cover two long names that share the same first 64 characters."
+    },
+    {
+      "project": "mozilla-ai/otari",
+      "repoUrl": "https://github.com/mozilla-ai/otari",
+      "prUrl": "https://github.com/mozilla-ai/otari/pull/1965",
+      "status": "merged",
+      "date": "2026-10-22",
+      "summary": "Adding a member to a workspace while another admin deleted it returned 409 \"already a member\", which was false: every database refusal was reported as a duplicate. The repository now reads which constraint failed, so a real duplicate is still 409, a deleted workspace is 404 on PostgreSQL, and anything else is re-raised.",
+      "detail": "SQLite doesn't name the foreign key that failed, so that race still surfaces there as a raw error. A race test fails without the fix."
+    },
+    {
+      "project": "django-commons/django-debug-toolbar",
+      "repoUrl": "https://github.com/django-commons/django-debug-toolbar",
+      "prUrl": "https://github.com/django-commons/django-debug-toolbar/pull/2488",
+      "status": "merged",
+      "date": "2026-10-18",
+      "summary": "With the debug toolbar's middleware installed but the app missing from INSTALLED_APPS, Django failed at startup with an error about a model the user had never heard of. I added a guard that raises ImproperlyConfigured naming the setting to fix.",
+      "detail": "I put it in models.py so every import path gets the same message, and added a test and a changelog entry."
+    },
+    {
+      "project": "mozilla-ai/otari",
+      "repoUrl": "https://github.com/mozilla-ai/otari",
+      "prUrl": "https://github.com/mozilla-ai/otari/pull/3716",
+      "status": "open",
+      "summary": "Changing a provider key's base URL checked the stored credentials before a DNS lookup and saved after it. A credential another admin added in between could be sent to the new address. The key is now re-read under a row lock after the lookup, so the check and the write see the same row.",
+      "detail": "Two new tests fail without the fix."
+    },
+    {
+      "project": "taskiq-python/taskiq-redis",
+      "repoUrl": "https://github.com/taskiq-python/taskiq-redis",
+      "prUrl": "https://github.com/taskiq-python/taskiq-redis/pull/152",
+      "status": "open",
+      "summary": "On sharded Redis, the scheduler read its schedules with one MGET across keys in different slots. The server refused it, so no schedules loaded. I replaced it with single-key GETs in a pipeline, which keeps one round trip per batch.",
+      "detail": "I reproduced the error on a cluster-mode Redis 7 node and confirmed every schedule comes back after the change."
+    }
+  ]
+  </script>
+
+  <div class="shead">
+    <p class="label">Open source</p>
+    <h2 id="oss-h" class="reveal">Small fixes, sent upstream.</h2>
+    <p class="intro measure">Pull requests I've sent to other people's projects, and where each one stands. Each entry says what was wrong and what I changed.</p>
+  </div>
+  <ol class="oss" id="oss-list" role="list" aria-label="Open source contributions"></ol>
+  <noscript><p class="measure">This list needs JavaScript. My contributions are on <a href="https://github.com/BruceWayne733">GitHub</a>.</p></noscript>
+  <script>
+  (function(){
+    var list=document.getElementById('oss-list'),raw=document.getElementById('oss-data');
+    if(!list||!raw)return;
+    var data;try{data=JSON.parse(raw.textContent)}catch(e){return}
+    var STATUS={merged:['●','Merged'],review:['◐','In review'],open:['○','Open'],personal:['◆','Personal project']};
+    function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n}
+    function ext(href,text){
+      var a=el('a','',text);a.href=href;a.rel='noopener';a.target='_blank';
+      a.appendChild(el('span','sr',' (opens in a new tab)'));
+      return a;
+    }
+    data.forEach(function(d){
+      var s=STATUS[d.status]||['◇',String(d.status)];
+      var li=el('li','oss-item'),meta=el('div','oss-meta'),what=el('div','oss-what');
+      var badge=el('span','oss-badge');badge.setAttribute('data-status',d.status);
+      var glyph=el('span','',s[0]);glyph.setAttribute('aria-hidden','true');
+      badge.appendChild(glyph);badge.appendChild(document.createTextNode(s[1]));
+      meta.appendChild(badge);
+      if(d.date){
+        var t=el('time','',new Date(d.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}));
+        t.setAttribute('datetime',d.date);meta.appendChild(t);
+      }
+      if(d.prUrl){
+        var m=/\/pull\/(\d+)/.exec(d.prUrl);
+        meta.appendChild(ext(d.prUrl,m?'Pull request #'+m[1]:'Pull request'));
+      }
+      var h=el('h3');h.appendChild(ext(d.repoUrl,d.project));
+      what.appendChild(h);what.appendChild(el('p','',d.summary));
+      if(d.detail)what.appendChild(el('p','deep',d.detail));
+      li.appendChild(meta);li.appendChild(what);list.appendChild(li);
+    });
+  })();
+  </script>
 </section>
 
 <!-- ================= CONTACT ================= -->
